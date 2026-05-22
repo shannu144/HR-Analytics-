@@ -1,0 +1,107 @@
+// ==========================================
+// POWER BI DAX MEASURES: HR ATTRITION SUITE
+// ==========================================
+
+// 1. Core Headcount Metrics
+Total Headcount = 
+COUNT(employee_attrition[EmployeeNumber])
+
+Departed Employees = 
+CALCULATE(
+    [Total Headcount],
+    employee_attrition[Attrition] = "Yes"
+)
+
+Active Headcount = 
+CALCULATE(
+    [Total Headcount],
+    employee_attrition[Attrition] = "No"
+)
+
+// 2. Turnover & Attrition Rate
+Attrition Rate = 
+DIVIDE(
+    [Departed Employees],
+    [Total Headcount],
+    0
+)
+
+// 3. Employee Tenure & Career Metrics
+Average Tenure (Years) = 
+AVERAGE(employee_attrition[YearsAtCompany])
+
+Average Years in Current Role = 
+AVERAGE(employee_attrition[YearsInCurrentRole])
+
+Average Years Since Promotion = 
+AVERAGE(employee_attrition[YearsSinceLastPromotion])
+
+// 4. Employee Sentiment Scores (1-4 scale)
+Average Job Satisfaction = 
+AVERAGE(employee_attrition[JobSatisfaction])
+
+Average Environment Satisfaction = 
+AVERAGE(employee_attrition[EnvironmentSatisfaction])
+
+Average Work-Life Balance = 
+AVERAGE(employee_attrition[WorkLifeBalance])
+
+Average Relationship Satisfaction = 
+AVERAGE(employee_attrition[RelationshipSatisfaction])
+
+// Holistic Sentiment Score combining all satisfaction scores into one metric out of 100%
+Overall Satisfaction Index = 
+DIVIDE(
+    [Average JobSatisfaction] + [Average EnvironmentSatisfaction] + [Average Work-Life Balance] + [Average RelationshipSatisfaction],
+    16,
+    0
+)
+
+// 5. Attrition Drivers (Overtime Specific)
+Overtime Attrition Rate = 
+CALCULATE(
+    [Attrition Rate],
+    employee_attrition[OverTime] = "Yes"
+)
+
+Standard Hours Attrition Rate = 
+CALCULATE(
+    [Attrition Rate],
+    employee_attrition[OverTime] = "No"
+)
+
+Overtime Risk Multiplier = 
+DIVIDE(
+    [Overtime Attrition Rate],
+    [Standard Hours Attrition Rate],
+    1
+)
+
+// 6. Flight-Risk Metrics (ML Model Predictions)
+Average Flight Risk Probability = 
+AVERAGE(employee_attrition[FlightRiskScore])
+
+High Risk Active Employees = 
+CALCULATE(
+    [Active Headcount],
+    employee_attrition[FlightRiskCategory] = "High"
+)
+
+Medium Risk Active Employees = 
+CALCULATE(
+    [Active Headcount],
+    employee_attrition[FlightRiskCategory] = "Medium"
+)
+
+Low Risk Active Employees = 
+CALCULATE(
+    [Active Headcount],
+    employee_attrition[FlightRiskCategory] = "Low"
+)
+
+High Risk Attrition Exposure (%) = 
+DIVIDE(
+    [High Risk Active Employees],
+    [Active Headcount],
+    0
+)
